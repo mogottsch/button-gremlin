@@ -28,7 +28,7 @@ export class OidcRuntime {
     const client = await oidc.discovery(
       new URL(config.issuer),
       config.clientId,
-      { client_secret: config.clientSecret, id_token_signed_response_alg: 'RS256' },
+      { client_secret: config.clientSecret, id_token_signed_response_alg: 'ES256' },
       oidc.ClientSecretBasic(config.clientSecret),
       {
         timeout: 5,
@@ -48,8 +48,8 @@ export class OidcRuntime {
       if (value) trustedEndpoint(value);
       else if (field !== 'userinfo_endpoint') throw new Error('Missing endpoint');
     }
-    if (!metadata.id_token_signing_alg_values_supported?.includes('RS256'))
-      throw new Error('RS256 required');
+    if (!metadata.id_token_signing_alg_values_supported?.includes('ES256'))
+      throw new Error('ES256 required');
     oidc.enableNonRepudiationChecks(client);
     return new OidcRuntime(config, client);
   }
@@ -81,7 +81,7 @@ export class OidcRuntime {
     const grantClient = new oidc.Configuration(
       this.client.serverMetadata(),
       this.config.clientId,
-      { client_secret: this.config.clientSecret, id_token_signed_response_alg: 'RS256' },
+      { client_secret: this.config.clientSecret, id_token_signed_response_alg: 'ES256' },
       oidc.ClientSecretBasic(this.config.clientSecret)
     );
     const safeFetch = this.client[oidc.customFetch];
