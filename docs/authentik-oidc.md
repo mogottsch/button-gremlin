@@ -12,7 +12,7 @@ Normal login goes through `https://identity.moket-home.de/login?return_to=...`, 
 
 ## Configuration
 
-Use `.env.example` as the name reference. `WEB_ENABLED=true` requires all OIDC, canonical origin, private Redis and session-secret values. Bot-only mode needs none. The issuer is compared **exactly**, including its trailing slash. Client authentication is pinned to `client_secret_basic`; ID-token signing is pinned to **RS256**. Scope is only `openid profile`; no email, guilds, refresh token or offline access is requested.
+Use `.env.example` as the name reference. `WEB_ENABLED=true` requires all OIDC, canonical origin, private Redis and session-secret values. Bot-only mode needs none. The issuer is compared **exactly**, including its trailing slash. Client authentication is pinned to `client_secret_basic`; ID-token signing is pinned to **ES256**. Scope is only `openid profile`; no email, guilds, refresh token or offline access is requested.
 
 Production requires HTTPS URLs (no credentials/fragments), a canonical origin and the exact callback. All discovered authorization/token/JWKS/userinfo endpoints and OIDC network requests must use the exact configured issuer origin (including port); foreign origins, including private/link-local hosts, are rejected before use. Redirects are forbidden. `OIDC_ALLOW_INSECURE_TEST=true` only permits loopback HTTP and changes test cookie names/flags; startup rejects it with `NODE_ENV=production`. Keep it false outside isolated fixtures. Configure `BUTTON_GREMLIN_SESSION_SECRET` with at least 32 random bytes of secret-manager material; do not use a human password. Both app workers and the revoke CLI must share its exact value.
 

@@ -4,8 +4,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 export async function fakeProvider() {
   const app = Fastify();
-  let { privateKey, publicKey } = await generateKeyPair('RS256');
-  let jwk = { ...(await exportJWK(publicKey)), kid: 'fixture', alg: 'RS256', use: 'sig' };
+  let { privateKey, publicKey } = await generateKeyPair('ES256');
+  let jwk = { ...(await exportJWK(publicKey)), kid: 'fixture', alg: 'ES256', use: 'sig' };
   const codes = new Map();
   let issuer;
   let mode = 'success';
@@ -21,7 +21,7 @@ export async function fakeProvider() {
       jwks_uri: issuer + 'jwks',
       response_types_supported: ['code'],
       subject_types_supported: ['public'],
-      id_token_signing_alg_values_supported: ['RS256'],
+      id_token_signing_alg_values_supported: ['ES256'],
       token_endpoint_auth_methods_supported: ['client_secret_basic'],
       ...endpoints,
     };
@@ -93,7 +93,7 @@ export async function fakeProvider() {
             .setProtectedHeader({ alg: 'HS256' })
             .sign(new TextEncoder().encode('f'.repeat(32)))
         : await new SignJWT(claims)
-            .setProtectedHeader({ alg: 'RS256', kid: jwk.kid })
+            .setProtectedHeader({ alg: 'ES256', kid: jwk.kid })
             .sign(privateKey);
     if (tx.mode === 'signature') token = token.slice(0, -20) + 'X'.repeat(20);
     return { access_token: 'NEVER-EXPOSE-ACCESS-TOKEN', token_type: 'Bearer', id_token: token };
@@ -126,8 +126,8 @@ export async function fakeProvider() {
       endpoints = v;
     },
     rotate: async () => {
-      ({ privateKey, publicKey } = await generateKeyPair('RS256'));
-      jwk = { ...(await exportJWK(publicKey)), kid: randomUUID(), alg: 'RS256', use: 'sig' };
+      ({ privateKey, publicKey } = await generateKeyPair('ES256'));
+      jwk = { ...(await exportJWK(publicKey)), kid: randomUUID(), alg: 'ES256', use: 'sig' };
     },
     close: () => app.close(),
   };
